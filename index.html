@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>授業予定表 - バックエンド連携版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ログイン画面 */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: #f3f4f6;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #060;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        /* ヘッダー */
+        .header {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #667eea;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .preset-selector {
+            padding: 8px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* メインコンテンツ */
+        .main-content {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 2px solid #d1d5db;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        th.time-header {
+            background: #f3f4f6;
+            color: #374151;
+            min-width: 80px;
+        }
+
+        td.time-cell {
+            background: #fafafa;
+            font-weight: 600;
+            color: #374151;
+            min-width: 80px;
+        }
+
+        td.schedule-cell {
+            cursor: pointer;
+            transition: all 0.2s;
+            min-height: 80px;
+            min-width: 120px;
+            vertical-align: top;
+            background: white;
+        }
+
+        td.schedule-cell:hover {
+            background: #f9fafb;
+            transform: scale(1.02);
+        }
+
+        td.schedule-cell.has-schedule {
+            background: #dbeafe;
+        }
+
+        td.schedule-cell.has-schedule:hover {
+            background: #bfdbfe;
+        }
+
+        .schedule-content {
+            text-align: center;
+        }
+
+        .schedule-subject {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .schedule-memo {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        /* モーダル */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.2);
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #1f2937;
+            font-size: 22px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+        }
+
+        .info-panel {
+            background: #eff6ff;
+            border: 2px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-panel h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-panel ul {
+            list-style: none;
+            color: #1e40af;
+            font-size: 14px;
+        }
+
+        .info-panel li {
+            margin-bottom: 5px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .header {
+                padding: 15px;
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            table {
+                font-size: 12px;
+            }
+            th, td {
+                padding: 8px 4px;
+                min-width: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ログイン画面 -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-box">
+            <h2>📅 授業予定表</h2>
+            
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('login')">ログイン</button>
+                <button class="tab-btn" onclick="switchTab('register')">新規登録</button>
+            </div>
+
+            <div id="loginMessage"></div>
+
+            <!-- ログインフォーム -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label for="loginStudentId">学籍番号</label>
+                    <input type="text" id="loginStudentId" placeholder="例: S12345">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">パスワード</label>
+                    <input type="password" id="loginPassword" placeholder="パスワードを入力">
+                </div>
+                <button class="btn btn-primary" onclick="login()">ログイン</button>
+            </div>
+
+            <!-- 登録フォーム -->
+            <div id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label for="registerStudentId">学籍番号</label>
+                    <input type="text" id="registerStudentId" placeholder="例: S12345">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">パスワード</label>
+                    <input type="password" id="registerPassword" placeholder="パスワードを入力">
+                </div>
+                <div class="form-group">
+                    <label for="registerDisplayName">表示名</label>
+                    <input type="text" id="registerDisplayName" placeholder="例: 山田太郎">
+                </div>
+                <button class="btn btn-primary" onclick="register()">登録</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- メインアプリ -->
+    <div id="mainApp" class="container" style="display: none;">
+        <div class="header">
+            <div class="header-left">
+                <div>
+                    <h1>📅 授業予定表</h1>
+                    <div class="user-info" id="userInfo"></div>
+                </div>
+                <select class="preset-selector" id="presetSelector" onchange="changePreset()">
+                    <option value="">読み込み中...</option>
+                </select>
+            </div>
+            <div class="header-buttons">
+                <button class="btn btn-success" onclick="addPreset()">➕ プリセット追加</button>
+                <button class="btn btn-danger" onclick="logout()">ログアウト</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="loadingIndicator" class="loading" style="display: none;">
+                読み込み中...
+            </div>
+
+            <div class="table-wrapper">
+                <table id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th class="time-header">時間</th>
+                            <th>月曜日</th>
+                            <th>火曜日</th>
+                            <th>水曜日</th>
+                            <th>木曜日</th>
+                            <th>金曜日</th>
+                            <th>土曜日</th>
+                            <th>日曜日</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody"></tbody>
+                </table>
+            </div>
+
+            <div class="info-panel">
+                <h3>📌 使い方</h3>
+                <ul>
+                    <li>• マスをクリックして予定を入力できます</li>
+                    <li>• 予定はサーバーに自動保存されます</li>
+                    <li>• プリセットで学期ごとの予定を管理できます</li>
+                    <li>• 他のデバイスからログインしても同じ予定が見られます</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 予定入力モーダル -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3>予定を入力</h3>
+            <div class="form-group">
+                <label for="subjectInput">科目名</label>
+                <input type="text" id="subjectInput" placeholder="例: 数学、ミーティング">
+            </div>
+            <div class="form-group">
+                <label for="memoInput">メモ</label>
+                <textarea id="memoInput" rows="3" placeholder="例: 教室A101、課題提出" style="width: 100%; padding: 12px; border: 2px solid #d1d5db; border-radius: 8px; font-family: inherit;"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="saveSchedule()">保存</button>
+                <button class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API設定
+        const API_BASE_URL = 'https://schedule-app-7jfl.onrender.com/api';
+        
+        // グローバル変数
+        const periods = ['1限', '2限', '3限', '4限', '5限', '放課後'];
+        const days = ['月', '火', '水', '木', '金', '土', '日'];
+        let currentUser = null;
+        let authToken = null;
+        let currentPreset = null;
+        let presets = [];
+        let schedules = [];
+        let currentEditingCell = null;
+
+        // ページ読み込み時
+        window.onload = function() {
+            checkAuth();
+        };
+
+        // 認証チェック
+        function checkAuth() {
+            const token = localStorage.getItem('authToken');
+            const user = localStorage.getItem('currentUser');
+            
+            if (token && user) {
+                authToken = token;
+                currentUser = JSON.parse(user);
+                showMainApp();
+            }
+        }
+
+        // タブ切り替え
+        function switchTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabs = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'login') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                tabs[0].classList.add('active');
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                tabs[1].classList.add('active');
+            }
+            
+            document.getElementById('loginMessage').innerHTML = '';
+        }
+
+        // ユーザー登録
+        async function register() {
+            const studentId = document.getElementById('registerStudentId').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+            const displayName = document.getElementById('registerDisplayName').value.trim();
+            const messageDiv = document.getElementById('loginMessage');
+
+            if (!studentId || !password || !displayName) {
+                messageDiv.innerHTML = '<div class="error-message">全ての項目を入力してください</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: studentId, password, display_name: displayName })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    messageDiv.innerHTML = '<div class="success-message">登録成功！ログインしてください</div>';
+                    switchTab('login');
+                    document.getElementById('loginStudentId').value = studentId;
+                } else {
+                    messageDiv.innerHTML = `<div class="error-message">${data.message}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="error-message">サーバーに接続できません。バックエンドが起動しているか確認してください。</div>';
+                console.error('Error:', error);
+            }
+        }
+
+        // ログイン
+        async function login() {
+            const studentId = document.getElementById('loginStudentId').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const messageDiv = document.getElementById('loginMessage');
+
+            if (!studentId || !password) {
+                messageDiv.innerHTML = '<div class="error-message">学籍番号とパスワードを入力してください</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: studentId, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showMainApp();
+                } else {
+                    messageDiv.innerHTML = `<div class="error-message">${data.message}</div>`;
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<div class="error-message">サーバーに接続できません。バックエンドが起動しているか確認してください。</div>';
+                console.error('Error:', error);
+            }
+        }
+
+        // ログアウト
+        function logout() {
+            if (confirm('ログアウトしますか？')) {
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('currentUser');
+                authToken = null;
+                currentUser = null;
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('mainApp').style.display = 'none';
+            }
+        }
+
+        // メインアプリ表示
+        async function showMainApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('userInfo').textContent = `ログイン中: ${currentUser.display_name} (${currentUser.student_id})`;
+            
+            await loadPresets();
+            await loadSchedules();
+        }
+
+        // プリセット読み込み
+        async function loadPresets() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/presets`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    presets = data.presets;
+                    const selector = document.getElementById('presetSelector');
+                    selector.innerHTML = '';
+                    
+                    presets.forEach(preset => {
+                        const option = document.createElement('option');
+                        option.value = preset.id;
+                        option.textContent = preset.preset_name;
+                        if (preset.is_active) {
+                            option.selected = true;
+                            currentPreset = preset.id;
+                        }
+                        selector.appendChild(option);
+                    });
+                    
+                    if (!currentPreset && presets.length > 0) {
+                        currentPreset = presets[0].id;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading presets:', error);
+            }
+        }
+
+        // 予定読み込み
+        async function loadSchedules() {
+            if (!currentPreset) return;
+            
+            document.getElementById('loadingIndicator').style.display = 'block';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/schedules?preset_id=${currentPreset}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    schedules = data.schedules;
+                    renderTable();
+                }
+            } catch (error) {
+                console.error('Error loading schedules:', error);
+            } finally {
+                document.getElementById('loadingIndicator').style.display = 'none';
+            }
+        }
+
+        // テーブル描画
+        function renderTable() {
+            const tbody = document.getElementById('scheduleBody');
+            tbody.innerHTML = '';
+
+            periods.forEach((period, periodIdx) => {
+                const row = document.createElement('tr');
+                
+                const timeCell = document.createElement('td');
+                timeCell.className = 'time-cell';
+                timeCell.textContent = period;
+                row.appendChild(timeCell);
+
+                days.forEach((day, dayIdx) => {
+                    const cell = document.createElement('td');
+                    cell.className = 'schedule-cell';
+                    
+                    const schedule = schedules.find(s => s.day_index === dayIdx && s.period_index === periodIdx);
+                    
+                    if (schedule) {
+                        cell.classList.add('has-schedule');
+                        cell.innerHTML = `
+                            <div class="schedule-content">
+                                <div class="schedule-subject">${escapeHtml(schedule.subject)}</div>
+                                ${schedule.memo ? `<div class="schedule-memo">${escapeHtml(schedule.memo)}</div>` : ''}
+                            </div>
+                        `;
+                    }
+                    
+                    cell.onclick = () => openModal(dayIdx, periodIdx, schedule);
+                    row.appendChild(cell);
+                });
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // モーダルを開く
+        function openModal(dayIdx, periodIdx, schedule) {
+            currentEditingCell = { dayIdx, periodIdx, schedule };
+            
+            document.getElementById('subjectInput').value = schedule ? schedule.subject : '';
+            document.getElementById('memoInput').value = schedule ? schedule.memo || '' : '';
+            document.getElementById('editModal').classList.add('active');
+            document.getElementById('subjectInput').focus();
+        }
+
+        // モーダルを閉じる
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+            currentEditingCell = null;
+        }
+
+        // 予定保存
+        async function saveSchedule() {
+            if (!currentEditingCell) return;
+
+            const subject = document.getElementById('subjectInput').value.trim();
+            const memo = document.getElementById('memoInput').value.trim();
+
+            if (!subject && !memo) {
+                // 削除
+                if (currentEditingCell.schedule) {
+                    await deleteSchedule(currentEditingCell.schedule.id);
+                }
+            } else if (subject) {
+                // 作成または更新
+                await createOrUpdateSchedule(subject, memo);
+            } else {
+                alert('科目名を入力してください');
+                return;
+            }
+
+            closeModal();
+        }
+
+        // 予定作成/更新
+        async function createOrUpdateSchedule(subject, memo) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/schedules`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        preset_id: currentPreset,
+                        day_index: currentEditingCell.dayIdx,
+                        period_index: currentEditingCell.periodIdx,
+                        subject,
+                        memo
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    await loadSchedules();
+                } else {
+                    alert('保存に失敗しました: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error saving schedule:', error);
+                alert('サーバーエラーが発生しました');
+            }
+        }
+
+        // 予定削除
+        async function deleteSchedule(scheduleId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/schedules/${scheduleId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    await loadSchedules();
+                } else {
+                    alert('削除に失敗しました: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error deleting schedule:', error);
+                alert('サーバーエラーが発生しました');
+            }
+        }
+
+        // プリセット変更
+        async function changePreset() {
+            currentPreset = parseInt(document.getElementById('presetSelector').value);
+            await loadSchedules();
+        }
+
+        // プリセット追加
+        async function addPreset() {
+            const presetName = prompt('プリセット名を入力してください（例: 前期、後期）');
+            if (!presetName || !presetName.trim()) return;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/presets`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ preset_name: presetName.trim() })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    await loadPresets();
+                    alert('プリセットを作成しました');
+                } else {
+                    alert('作成に失敗しました: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error creating preset:', error);
+                alert('サーバーエラーが発生しました');
+            }
+        }
+
+        // HTMLエスケープ
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Enterキーで送信
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('loginPassword')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+            
+            document.getElementById('registerDisplayName')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') register();
+            });
+            
+            document.getElementById('subjectInput')?.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') saveSchedule();
+            });
+
+            document.getElementById('editModal')?.addEventListener('click', (e) => {
+                if (e.target.id === 'editModal') closeModal();
+            });
+        });
+    </script>
+</body>
+</html>
